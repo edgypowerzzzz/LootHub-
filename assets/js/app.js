@@ -98,6 +98,16 @@ Object.assign(I18N.en,{
 "Настрой фильтры":"Refine your search","ТОЧНЫЙ ПОИСК":"SMART FILTERS","Категория":"Category","Цена, ₽":"Price, ₽","От":"From","До":"To","Без лимита":"No limit","Сортировка":"Sort by","Только со скидкой":"Discounted only","Показывать акционные предложения":"Show special offers","Сбросить фильтры":"Reset filters","Все категории":"All categories","Все":"All","Подбери цифровые товары под свои задачи.":"Find digital products that fit your needs.","Избранное доступно после входа":"Sign in to view favourites","Войди в аккаунт, чтобы добавлять товары в избранное.":"Sign in to save products to your favourites.","Войди в аккаунт, чтобы сохранять товары и возвращаться к ним позже.":"Sign in to save products and return to them later.","Войти в аккаунт":"Sign in","Выйти":"Sign out","Демо-авторизация: вход сохраняется в этом браузере. Настоящая проверка пароля пока не подключена.":"Demo sign-in is stored in this browser. Real password verification is not connected."
 });
 const ORIGINAL_TEXT_NODES=new WeakMap(),ORIGINAL_ATTRIBUTES=new WeakMap();
+Object.assign(I18N.en,{
+ "Вход в аккаунт":"Sign in to your account",
+ "Войди в аккаунт, чтобы добавить товар в избранное.":"Sign in to add this product to your favourites.",
+ "Электронная почта":"Email address",
+ "Пароль":"Password",
+ "Введите пароль":"Enter your password",
+ "Закрыть окно входа":"Close sign-in window",
+ "Войти и добавить в избранное":"Sign in and add to favourites",
+ "Авторизация демонстрационная: пароль не проверяется на сервере.":"Demo sign-in: the password is not verified by a server."
+});
 const tr=s=>{const lang=localStorage.getItem(LANG_KEY)||"ru";return lang==="en"?(I18N.en[s]||s):s};
 const money=n=>{const key=localStorage.getItem(CURRENCY_KEY)||"RUB",c=CURRENCIES[key]||CURRENCIES.RUB,lang=localStorage.getItem(LANG_KEY)||"ru";const value=Number(n||0)*c.rate;return new Intl.NumberFormat(lang==="en"?c.locale:"ru-RU",{style:"currency",currency:key,maximumFractionDigits:key==="RUB"?0:key==="KZT"?0:2}).format(value)};
 function readStore(key){try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return[]}}
@@ -106,7 +116,60 @@ function updateCartCount(){const node=document.querySelector("[data-cart-count]"
 function updateFavoriteCount(){const node=document.querySelector("[data-favorite-count]");if(node)node.textContent=getFavorites().length}
 function toast(message){let node=document.querySelector(".toast");if(!node){node=document.createElement("div");node.className="toast";document.body.appendChild(node)}node.textContent=tr(message);node.classList.add("show");clearTimeout(window.__lootToastTimer);window.__lootToastTimer=setTimeout(()=>node.classList.remove("show"),2200)}
 function addToCart(id){const cart=readStore(CART_KEY),line=cart.find(x=>x.id===id);if(line)line.qty++;else cart.push({id:id,qty:1});saveCart(cart);toast("Товар добавлен в корзину")}
-function toggleFavorite(id){if(!isAuthenticated()){location.href="login.html?next="+encodeURIComponent(location.pathname+location.search);return}let fav=getFavorites();if(fav.includes(id)){fav=fav.filter(x=>x!==id);toast("Удалено из избранного")}else{fav.push(id);toast("Добавлено в избранное")}saveFavorites(fav);document.querySelectorAll('[data-favorite="'+id+'"]').forEach(btn=>{const active=fav.includes(id);btn.classList.toggle("active",active);btn.setAttribute("aria-pressed",String(active));btn.textContent=active?"♥":"♡"});updateFavoriteCount();if(document.getElementById("favorites-products"))renderFavorites()}
+function closeFavoriteAuthModal(){
+ const modal=document.getElementById("favorite-auth-modal");
+ if(!modal)return;
+ if(modal._onEscape)document.removeEventListener("keydown",modal._onEscape);
+ modal.remove();
+ document.body.classList.remove("favorite-modal-open");
+}
+function openFavoriteAuthModal(productId){
+ closeFavoriteAuthModal();
+ const modal=document.createElement("div");
+ modal.id="favorite-auth-modal";
+ modal.className="favorite-auth-backdrop";
+ modal.innerHTML='<section class="favorite-auth-modal" role="dialog" aria-modal="true" aria-labelledby="favorite-auth-title"><button type="button" class="favorite-auth-close" aria-label="'+tr("Закрыть окно входа")+'">×</button><div class="favorite-auth-icon">♡</div><div class="favorite-auth-eyebrow">LOOTHUB · ACCOUNT</div><h2 id="favorite-auth-title">'+tr("Вход в аккаунт")+'</h2><p class="favorite-auth-copy">'+tr("Войди в аккаунт, чтобы добавить товар в избранное.")+'</p><form id="favorite-auth-form"><label class="favorite-auth-label">'+tr("Электронная почта")+'<input type="email" name="email" autocomplete="email" placeholder="name@example.com" required></label><label class="favorite-auth-label">'+tr("Пароль")+'<input type="password" name="password" autocomplete="current-password" minlength="6" placeholder="'+tr("Введите пароль")+'" required></label><button class="button button-green button-full favorite-auth-submit" type="submit">'+tr("Войти и добавить в избранное")+'</button></form><div class="favorite-auth-note">'+tr("Авторизация демонстрационная: пароль не проверяется на сервере.")+'</div></section>';
+ document.body.appendChild(modal);
+ document.body.classList.add("favorite-modal-open");
+ const close=()=>closeFavoriteAuthModal();
+ modal.querySelector(".favorite-auth-close").addEventListener("click",close);
+ modal.addEventListener("click",e=>{if(e.target===modal)close()});
+ modal._onEscape=e=>{if(e.key==="Escape")close()};
+ document.addEventListener("keydown",modal._onEscape);
+ const form=modal.querySelector("#favorite-auth-form");
+ form.addEventListener("submit",e=>{
+  e.preventDefault();
+  if(!form.reportValidity())return;
+  const data=new FormData(form);
+  const email=String(data.get("email")||"").trim().toLowerCase();
+  if(!email)return;
+  localStorage.setItem(AUTH_KEY,JSON.stringify({email,loggedAt:Date.now()}));
+  const fav=getFavorites();
+  if(!fav.includes(productId))fav.push(productId);
+  saveFavorites(fav);
+  closeFavoriteAuthModal();
+  renderHeader();
+  document.querySelectorAll('[data-favorite="'+productId+'"]').forEach(btn=>{
+   btn.classList.add("active");
+   btn.setAttribute("aria-pressed","true");
+   btn.textContent="♥";
+  });
+  updateFavoriteCount();
+  if(document.getElementById("favorites-products"))renderFavorites();
+  toast("Добавлено в избранное");
+ });
+ modal.querySelector('input[name="email"]').focus();
+}
+function toggleFavorite(id){
+ if(!isAuthenticated()){openFavoriteAuthModal(id);return}
+ let fav=getFavorites();
+ if(fav.includes(id)){fav=fav.filter(x=>x!==id);toast("Удалено из избранного")}
+ else{fav.push(id);toast("Добавлено в избранное")}
+ saveFavorites(fav);
+ document.querySelectorAll('[data-favorite="'+id+'"]').forEach(btn=>{const active=fav.includes(id);btn.classList.toggle("active",active);btn.setAttribute("aria-pressed",String(active));btn.textContent=active?"♥":"♡"});
+ updateFavoriteCount();
+ if(document.getElementById("favorites-products"))renderFavorites();
+}
 function productCard(p){const fav=getFavorites().includes(p.id),fallback="https://images.unsplash.com/photo-1511512578047-dfb367046420?w=900&auto=format&fit=crop&q=85";return '<article class="product-card catalog-product-card"><a class="product-photo-link" href="product.html?id='+p.id+'"><div class="product-photo"><img src="'+p.image+'" alt="'+p.alt+'" loading="lazy"><span class="product-badge">'+tr(p.kind)+'</span>'+(p.discount?'<span class="discount-badge">'+p.discount+'</span>':'')+'</div></a><button type="button" class="favorite-button '+(fav?"active":"")+'" data-favorite="'+p.id+'" aria-label="Добавить в избранное" aria-pressed="'+fav+'">'+(fav?"♥":"♡")+'</button><div class="product-body"><div class="product-kind">'+tr(p.category)+'</div><a class="product-name" href="product.html?id='+p.id+'">'+p.name+'</a><div class="price-row"><span class="current-price">'+money(p.price)+'</span>'+(p.oldPrice?'<span class="old-price">'+money(p.oldPrice)+'</span>':'')+'</div><div class="card-bottom"><span class="catalog-delivery">'+tr("Моментальная доставка")+'</span><button class="buy-button" data-add="'+p.id+'">'+tr("Купить")+'</button></div></div></article>'}
 function bindProductButtons(root){root.querySelectorAll(".product-photo img").forEach(img=>img.addEventListener("error",()=>{img.onerror=null;img.src="https://images.unsplash.com/photo-1511512578047-dfb367046420?w=900&auto=format&fit=crop&q=85"},{once:true}));root.querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>addToCart(Number(btn.dataset.add))));root.querySelectorAll("[data-favorite]").forEach(btn=>btn.addEventListener("click",()=>toggleFavorite(Number(btn.dataset.favorite))))}
 function renderHeader(){const host=document.getElementById("site-header");if(!host)return;const lang=localStorage.getItem(LANG_KEY)||"ru",currency=localStorage.getItem(CURRENCY_KEY)||"RUB",user=getCurrentUser();const account=user?'<span class="account-email">'+user.email+'</span><button type="button" class="logout-button" data-logout>'+tr("Выйти")+'</button>':'<a class="header-link" href="login.html">'+tr("Войти")+'</a>';host.innerHTML='<header class="site-header"><div class="utility-line"><div class="wrap utility-inner"><div class="locale-controls"><label>🌐 <select id="language-select" aria-label="Язык"><option value="ru" '+(lang==="ru"?"selected":"") +'>Русский</option><option value="en" '+(lang==="en"?"selected":"") +'>English</option></select></label><label>◉ <select id="currency-select" aria-label="Валюта"><option value="RUB" '+(currency==="RUB"?"selected":"") +'>RUB ₽</option><option value="USD" '+(currency==="USD"?"selected":"") +'>USD $</option><option value="EUR" '+(currency==="EUR"?"selected":"") +'>EUR €</option><option value="KZT" '+(currency==="KZT"?"selected":"") +'>KZT ₸</option></select></label><span class="rate-hint" title="Пересчёт выполняется по демонстрационному курсу">'+tr("Курс отображения ориентировочный")+'</span></div><span class="utility-spacer"></span><a href="about.html">'+tr("О площадке")+'</a><a href="contacts.html">'+tr("Помощь")+'</a></div></div><div class="wrap topbar"><a class="logo" href="index.html"><span class="logo-mark">L</span><span class="logo-text">Loot<span>Hub</span></span></a><div class="catalog-wrap"><button class="catalog-button" id="catalog-button">☰ <span>'+tr("Каталог")+'</span></button><div class="catalog-dropdown" id="catalog-dropdown"><a href="catalog.html">'+tr("Все товары")+'</a><a href="catalog.html?category=Игры%20и%20ключи">'+tr("Игры и ключи")+'</a><a href="catalog.html?category=Программы%20и%20ПО">'+tr("Программы и ПО")+'</a><a href="catalog.html?category=Дизайн%20и%20графика">'+tr("Дизайн и графика")+'</a><a href="catalog.html?category=Музыка%20и%20аудио">'+tr("Музыка и аудио")+'</a></div></div><form class="header-search" id="header-search"><input id="quick-search" placeholder="'+tr("Название товара, категория или продавец")+'" aria-label="Поиск по товарам"><button type="submit" aria-label="Искать">⌕</button></form><div class="header-actions"><a class="header-link favorites-nav" href="favorites.html">♡ <span>'+tr("Избранное")+'</span> <b data-favorite-count>0</b></a>'+account+'<a class="header-cart" href="cart.html">🛒 <b data-cart-count>0</b></a></div><button class="menu-toggle" id="menu-toggle" aria-label="Показать навигацию">☰</button></div><nav class="quick-nav" id="category-nav"><div class="wrap quick-nav-inner"><a class="nav-popular" href="catalog.html">⌘ '+tr("Популярное")+'</a><a href="catalog.html">'+tr("Каталог")+'</a><a href="catalog.html?category=Игры%20и%20ключи">Xbox</a><a href="catalog.html?category=Игры%20и%20ключи">Steam</a><a href="catalog.html?category=Игры%20и%20ключи">GOG</a><a href="catalog.html?category=Игры%20и%20ключи">PlayStation</a><a href="catalog.html?category=Программы%20и%20ПО">Windows</a><a href="catalog.html?category=Музыка%20и%20аудио">Audio</a><a href="catalog.html?category=Дизайн%20и%20графика">Design</a></div></nav></header>';document.getElementById("header-search").addEventListener("submit",e=>{e.preventDefault();const q=document.getElementById("quick-search").value.trim();location.href="catalog.html"+(q?"?q="+encodeURIComponent(q):"")});document.getElementById("catalog-button").addEventListener("click",()=>document.getElementById("catalog-dropdown").classList.toggle("open"));document.getElementById("menu-toggle").addEventListener("click",()=>document.getElementById("category-nav").classList.toggle("open"));document.getElementById("language-select").addEventListener("change",e=>{localStorage.setItem(LANG_KEY,e.target.value);refreshView()});document.getElementById("currency-select").addEventListener("change",e=>{localStorage.setItem(CURRENCY_KEY,e.target.value);refreshView()});document.querySelector("[data-logout]")?.addEventListener("click",()=>{localStorage.removeItem(AUTH_KEY);location.reload()});document.addEventListener("click",e=>{if(!e.target.closest(".catalog-wrap"))document.getElementById("catalog-dropdown")?.classList.remove("open")});updateCartCount();updateFavoriteCount()}
