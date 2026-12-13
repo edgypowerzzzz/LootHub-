@@ -590,3 +590,13 @@ body{font-size:15px}
  .product-card.catalog-product-card .catalog-delivery{max-width:90px}
  .product-card.catalog-product-card .buy-button{padding:0 10px;font-size:11px}
 }
+
+/* Keep favourite button visually separate from sale label */
+.catalog-product-card .favorite-button{top:52px!important;right:10px!important;z-index:4}
+.catalog-product-card .discount-badge{top:10px!important;right:10px!important;z-index:3}
+.catalog-product-card .product-badge{top:10px!important;left:10px!important;z-index:2}
+@media(max-width:500px){.catalog-product-card .favorite-button{top:46px!important;right:8px!important}}
+.filter-group[hidden]{display:none!important}
+.quick-nav-inner{gap:34px}
+.quick-nav-inner a{white-space:nowrap}
+@media(max-width:760px){.quick-nav-inner{gap:17px}.quick-nav-inner a{font-size:11px}}
