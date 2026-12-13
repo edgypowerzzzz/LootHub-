@@ -1060,3 +1060,45 @@ body{font-size:15px}
  .product-card.catalog-product-card .favorite-button.is-adding::before,
  .product-card.catalog-product-card .favorite-button.is-adding::after{animation:none}
 }
+
+/* The same favourite confirmation animation is used on the product page */
+.detail-buybox .detail-favorite{
+ display:grid;
+ place-items:center;
+ overflow:visible;
+}
+.detail-buybox .detail-favorite .favorite-card-icon{
+ width:27px;
+ height:27px;
+ color:#101316;
+}
+.detail-buybox .detail-favorite.is-adding .favorite-card-icon{
+ animation:favoriteHeartPop .58s cubic-bezier(.2,.8,.25,1.15) both;
+}
+.detail-buybox .detail-favorite.is-adding::before{
+ content:"";
+ position:absolute;
+ inset:-5px;
+ border:1.5px solid #161a1c;
+ border-radius:50%;
+ pointer-events:none;
+ animation:favoriteRingBurst .58s ease-out both;
+}
+.detail-buybox .detail-favorite.is-adding::after{
+ content:"";
+ position:absolute;
+ inset:-9px;
+ border-radius:50%;
+ pointer-events:none;
+ background:
+  radial-gradient(circle,#111 1.5px,transparent 2px) 50% 0/5px 5px no-repeat,
+  radial-gradient(circle,#111 1.5px,transparent 2px) 100% 50%/5px 5px no-repeat,
+  radial-gradient(circle,#111 1.5px,transparent 2px) 50% 100%/5px 5px no-repeat,
+  radial-gradient(circle,#111 1.5px,transparent 2px) 0 50%/5px 5px no-repeat;
+ animation:favoriteSparkBurst .62s ease-out both;
+}
+@media(prefers-reduced-motion:reduce){
+ .detail-buybox .detail-favorite.is-adding .favorite-card-icon,
+ .detail-buybox .detail-favorite.is-adding::before,
+ .detail-buybox .detail-favorite.is-adding::after{animation:none}
+}
