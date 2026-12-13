@@ -222,10 +222,10 @@ function renderCatalog(){
  const host=document.getElementById("catalog-products");if(!host)return;const params=new URLSearchParams(location.search);
  const search=document.getElementById("catalog-search"),sort=document.getElementById("sort-select"),minPrice=document.getElementById("price-min"),maxPrice=document.getElementById("price-max"),saleOnly=document.getElementById("sale-only");
  const sectionOptions=document.getElementById("section-options"),categoryOptions=document.getElementById("category-options"),platformOptions=document.getElementById("platform-options"),serviceOptions=document.getElementById("service-options"),programOptions=document.getElementById("program-options");
- const serviceGroup=document.getElementById("service-filter-group"),programGroup=document.getElementById("program-filter-group"),platformGroup=document.getElementById("platform-filter-group");
+ const serviceGroup=document.getElementById("service-filter-group"),programGroup=document.getElementById("program-filter-group"),platformGroup=document.getElementById("platform-filter-group"),categoryGroup=categoryOptions?.closest(".filter-group");
  const categories=[...new Set(PRODUCTS.map(p=>p.category))].sort((a,b)=>a.localeCompare(b,"ru"));
  let selectedSection=params.get("section")||"",selectedCategory=params.get("category")||"Все",selectedPlatform=params.get("platform")||"",selectedService=params.get("service")||"",selectedProgram=params.get("program")||"";
- if(!MARKET_SECTIONS.some(s=>s.value===selectedSection))selectedSection="";if(selectedCategory!=="Все"&&!categories.includes(selectedCategory))selectedCategory="Все";if(!PLATFORM_OPTIONS.some(p=>p.value===selectedPlatform))selectedPlatform="";
+ if(!MARKET_SECTIONS.some(s=>s.value===selectedSection))selectedSection="";if(selectedCategory!=="Все"&&!categories.includes(selectedCategory))selectedCategory="Все";if(["currency","services","programs"].includes(selectedSection))selectedCategory="Все";if(!PLATFORM_OPTIONS.some(p=>p.value===selectedPlatform))selectedPlatform="";
  const serviceNames=[...new Set(PRODUCTS.filter(p=>p.marketSection==="services"&&p.serviceName).map(p=>p.serviceName))].sort((a,b)=>a.localeCompare(b,"ru")),programNames=["Windows","Audio","Design"];
  if(params.get("q")&&search)search.value=params.get("q");if(params.get("sort")&&sort&&["popular","price-low","price-high","name"].includes(params.get("sort")))sort.value=params.get("sort");
  function renderButtons(node,items,selected,attribute,allLabel){if(!node)return;const full=[{value:"",label:allLabel},...items.map(item=>typeof item==="string"?{value:item,label:item}:item)];node.innerHTML=full.map(item=>'<button type="button" class="filter-option '+(selected===item.value?"active":"")+'" data-'+attribute+'="'+item.value+'" aria-pressed="'+(selected===item.value)+'">'+item.label+'</button>').join("")}
@@ -235,7 +235,7 @@ function renderCatalog(){
   renderButtons(platformOptions,PLATFORM_OPTIONS,selectedPlatform,"platform",tr("Все платформы"));
   renderButtons(serviceOptions,serviceNames,selectedService,"service",tr("Все сервисы"));
   renderButtons(programOptions,programNames,selectedProgram,"program",tr("Все типы"));
-  if(serviceGroup)serviceGroup.hidden=selectedSection!=="services";if(programGroup)programGroup.hidden=selectedSection!=="programs";if(platformGroup)platformGroup.hidden=selectedSection!=="games";
+  if(serviceGroup)serviceGroup.hidden=selectedSection!=="services";if(programGroup)programGroup.hidden=selectedSection!=="programs";if(platformGroup)platformGroup.hidden=selectedSection!=="games";if(categoryGroup)categoryGroup.hidden=["currency","services","programs"].includes(selectedSection);
  }
  function draw(){
   const q=(search?.value||"").toLowerCase().trim(),min=minPrice?.value===""||!minPrice?0:Math.max(0,Number(minPrice.value)||0),max=maxPrice?.value===""||!maxPrice?Infinity:Math.max(0,Number(maxPrice.value)||0),discounted=!!saleOnly?.checked;
