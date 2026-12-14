@@ -1214,3 +1214,61 @@ body{font-size:15px}
  .cart-page .cart-summary h3{font-size:18px}
  .cart-page .cart-summary .button{font-size:14px}
 }
+
+
+/* LootHub brand logo image in header and footer */
+.site-header .topbar{height:86px;min-height:86px}
+.site-header .topbar .logo{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 144px;
+  width:144px;
+  height:82px;
+  min-width:0;
+  overflow:hidden;
+  gap:0;
+  font-size:0;
+  letter-spacing:0;
+}
+.logo-image{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+  border-radius:7px;
+}
+.site-footer .logo{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 126px;
+  width:126px;
+  height:72px;
+  overflow:hidden;
+  font-size:0;
+  letter-spacing:0;
+}
+@media(max-width:760px){
+  .site-header .topbar{height:66px;min-height:66px}
+  .site-header .topbar .logo{
+    flex:0 0 108px;
+    width:108px;
+    height:62px;
+  }
+}
+@media(max-width:500px){
+  .site-header .topbar .logo{
+    flex:0 0 92px;
+    width:92px;
+    height:53px;
+  }
+}
+@media(max-width:340px){
+  .site-header .topbar .logo{
+    flex:0 0 78px;
+    width:78px;
+    height:45px;
+  }
+}
