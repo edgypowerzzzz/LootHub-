@@ -1,70 +1,177 @@
 <!doctype html>
 <html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<meta name="description" content="Каталог цифровых товаров LootHub — игры, подписки, подарочные карты и цифровые сервисы.">
-<title>Каталог цифровых товаров — LootHub</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="assets/css/styles.css">
-<script defer src="assets/js/app.js"></script>
-</head>
-<body>
-<div id="site-header"></div>
-<main class="wrap page-main catalog-page">
- <div class="catalog-hero">
-  <div class="crumb">ГЛАВНАЯ <span>/</span> КАТАЛОГ</div>
-  <div class="catalog-hero-row">
-   <div><span class="catalog-kicker">LOOTHUB MARKETPLACE</span><h1>Каталог цифровых товаров</h1><p>Игры, подписки, подарочные карты и цифровые сервисы.</p></div>
-  </div>
- </div>
- <div class="catalog-toolbar catalog-toolbar-main">
-  <label class="catalog-search">⌕ <input id="catalog-search" type="search" placeholder="Поиск по товарам и категориям" aria-label="Поиск по товарам и категориям"></label>
-  <label class="catalog-sort"><span>Сортировка</span><select id="sort-select"><option value="popular">Сначала популярные</option><option value="price-low">Сначала дешевле</option><option value="price-high">Сначала дороже</option><option value="name">По названию</option></select></label>
- </div>
- <div class="catalog-layout catalog-layout-refined">
-  <aside class="filter-panel catalog-filter-panel" aria-label="Фильтры каталога">
-   <div class="filter-heading"><h2>Фильтры</h2><button type="button" class="filter-reset-button" id="reset-filters">Сбросить</button></div>
-   <div class="filter-group">
-    <div class="filter-group-title"><b>Раздел каталога</b></div>
-    <div class="filter-options" id="section-options"></div>
-   </div>
-   <div class="filter-group" id="service-filter-group" hidden>
-    <div class="filter-group-title"><b>Сервис</b></div>
-    <div class="filter-options" id="service-options"></div>
-   </div>
-   <div class="filter-group" id="program-filter-group" hidden>
-    <div class="filter-group-title"><b>Тип программы</b></div>
-    <div class="filter-options" id="program-options"></div>
-   </div>
-   <div class="filter-group" id="platform-filter-group" hidden>
-    <div class="filter-group-title"><b>Платформа игры</b></div>
-    <div class="filter-options" id="platform-options"></div>
-   </div>
-   <div class="filter-group">
-    <div class="filter-group-title"><b>Категория товара</b></div>
-    <div class="filter-options" id="category-options"></div>
-   </div>
-   <div class="filter-group">
-    <div class="filter-group-title"><b>Цена</b></div>
-    <div class="filter-price-range">
-     <label><span>От</span><input type="number" id="price-min" min="0" placeholder="0" inputmode="numeric"></label>
-     <label><span>До</span><input type="number" id="price-max" min="0" placeholder="Без лимита" inputmode="numeric"></label>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="Каталог цифровых товаров LootHub — игры, подписки, подарочные карты и цифровые сервисы.">
+    <title>
+      Каталог цифровых товаров — LootHub
+    </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <script defer src="assets/js/app.js">
+    </script>
+  </head>
+  <body>
+    <div id="site-header">
     </div>
-   </div>
-   <div class="filter-group">
-    <label class="sale-checkbox"><input type="checkbox" id="sale-only"><span class="sale-checkmark"></span><span>Только со скидкой</span></label>
-   </div>
-   <div class="filter-info"><span id="active-filter-count">Все товары</span></div>
-  </aside>
-  <section class="catalog-results">
-   <div class="results-heading"><b id="results-count">Все предложения</b><span>Цифровые товары LootHub</span></div>
-   <div class="product-grid" id="catalog-products"></div>
-  </section>
- </div>
-</main>
-<div id="site-footer"></div>
-</body>
+    <main class="wrap page-main catalog-page">
+      <div class="catalog-hero">
+        <div class="crumb">
+          ГЛАВНАЯ
+          <span>
+            /
+          </span>
+          КАТАЛОГ
+        </div>
+        <div class="catalog-hero-row">
+          <div>
+            <span class="catalog-kicker">
+              LOOTHUB MARKETPLACE
+            </span>
+            <h1>
+              Каталог цифровых товаров
+            </h1>
+            <p>
+              Игры, подписки, подарочные карты и цифровые сервисы.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="catalog-toolbar catalog-toolbar-main">
+        <label class="catalog-search">
+          ⌕
+          <input id="catalog-search" type="search" placeholder="Поиск по товарам и категориям" aria-label="Поиск по товарам и категориям">
+        </label>
+        <label class="catalog-sort">
+          <span>
+            Сортировка
+          </span>
+          <select id="sort-select">
+            <option value="popular">
+              Сначала популярные
+            </option>
+            <option value="price-low">
+              Сначала дешевле
+            </option>
+            <option value="price-high">
+              Сначала дороже
+            </option>
+            <option value="name">
+              По названию
+            </option>
+          </select>
+        </label>
+      </div>
+      <div class="catalog-layout catalog-layout-refined">
+        <aside class="filter-panel catalog-filter-panel" aria-label="Фильтры каталога">
+          <div class="filter-heading">
+            <h2>
+              Фильтры
+            </h2>
+            <button type="button" class="filter-reset-button" id="reset-filters">
+              Сбросить
+            </button>
+          </div>
+          <div class="filter-group">
+            <div class="filter-group-title">
+              <b>
+                Раздел каталога
+              </b>
+            </div>
+            <div class="filter-options" id="section-options">
+            </div>
+          </div>
+          <div class="filter-group" id="service-filter-group" hidden>
+            <div class="filter-group-title">
+              <b>
+                Сервис
+              </b>
+            </div>
+            <div class="filter-options" id="service-options">
+            </div>
+          </div>
+          <div class="filter-group" id="program-filter-group" hidden>
+            <div class="filter-group-title">
+              <b>
+                Тип программы
+              </b>
+            </div>
+            <div class="filter-options" id="program-options">
+            </div>
+          </div>
+          <div class="filter-group" id="platform-filter-group" hidden>
+            <div class="filter-group-title">
+              <b>
+                Платформа игры
+              </b>
+            </div>
+            <div class="filter-options" id="platform-options">
+            </div>
+          </div>
+          <div class="filter-group">
+            <div class="filter-group-title">
+              <b>
+                Категория товара
+              </b>
+            </div>
+            <div class="filter-options" id="category-options">
+            </div>
+          </div>
+          <div class="filter-group">
+            <div class="filter-group-title">
+              <b>
+                Цена
+              </b>
+            </div>
+            <div class="filter-price-range">
+              <label>
+                <span>
+                  От
+                </span>
+                <input type="number" id="price-min" min="0" placeholder="0" inputmode="numeric">
+              </label>
+              <label>
+                <span>
+                  До
+                </span>
+                <input type="number" id="price-max" min="0" placeholder="Без лимита" inputmode="numeric">
+              </label>
+            </div>
+          </div>
+          <div class="filter-group">
+            <label class="sale-checkbox">
+              <input type="checkbox" id="sale-only">
+              <span class="sale-checkmark">
+              </span>
+              <span>
+                Только со скидкой
+              </span>
+            </label>
+          </div>
+          <div class="filter-info">
+            <span id="active-filter-count">
+              Все товары
+            </span>
+          </div>
+        </aside>
+        <section class="catalog-results">
+          <div class="results-heading">
+            <b id="results-count">
+              Все предложения
+            </b>
+            <span>
+              Цифровые товары LootHub
+            </span>
+          </div>
+          <div class="product-grid" id="catalog-products">
+          </div>
+        </section>
+      </div>
+    </main>
+    <div id="site-footer">
+    </div>
+  </body>
 </html>
